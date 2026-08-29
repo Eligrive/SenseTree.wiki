@@ -50,4 +50,4 @@ This wiki is the complete documentation.
 - **Live model catalogs** — MTEB, OpenCompass and the Ollama library, with quantization picking and VRAM fit.
 - **Signed auto-update** — the app checks, downloads and installs new versions itself.
 
-> **Current version: 3.9.0.** Installers and changelog on the [Releases](https://github.com/Eligrive/SenseTree/releases) page.
+> **Current version: 3.9.1.** Installers and changelog on the [Releases](https://github.com/Eligrive/SenseTree/releases) page.

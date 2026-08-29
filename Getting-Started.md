@@ -6,11 +6,11 @@ From a fresh install to your first semantic search and your first Dry-Run action
 
 Three panels:
 
-- **Sidebar (left)** — indexed roots, gardener health badges, Settings.
+- **Sidebar (left)** — indexed roots with gardener health badges, indexing progress and pause, the indexing queue, per-stage throughput, image search, the AI status panel, and Settings.
 - **Explorer (center)** — breadcrumb and file list of the current folder, with each file's extracted sense and index status. Switches to search results when you search, and offers a meaning-tree view.
 - **Chat (right)** — the agent, scoped to the current folder. Proposed file operations render as a Before → After card.
 
-The header carries indexing progress, pause/resume, AI health, the indexing queue, throughput, and image search.
+The **AI status panel** shows one indicator per server slot — embedding, reasoning, vision, transcription, video description — so you can see at a glance which one isn't answering.
 
 ## Step 1 — Add a folder
 
@@ -33,13 +33,13 @@ Open **Settings**. Only the first slot is required.
 | **Transcription** | Speech in audio/video | disabled |
 | **Video** | What a video shows | disabled |
 
-For the LLM slots, point `base_url` at your [Ollama or LM Studio](Models-and-Providers) server, or open the **catalog** to browse live benchmarks, pick a quantization that fits your VRAM, and download in one click. **Test connection** verifies each endpoint; the header shows overall AI health.
+For the LLM slots, point `base_url` at your [Ollama or LM Studio](Models-and-Providers) server, or open the **catalog** to browse live benchmarks, pick a quantization that fits your VRAM, and download in one click. **Test connection** verifies each endpoint, and the AI status panel keeps a live indicator per slot.
 
 > Changing the embedding model — or its `dimensions` — triggers a **full re-index**, because vectors from different models aren't comparable. Decide this one early. Everything else can be changed at any time with no re-index.
 
 ## Step 3 — Let it index
 
-Watch progress in the header, or open the **queue** modal to see the current file, the AI stages it's traversing, what's pending and what failed.
+Watch progress in the sidebar, or open the **queue** modal to see the current file, the AI stages it's traversing, what's pending and what failed.
 
 Every file ends up with a **sense** — a couple of sentences saying what it is — and a searchable **extract**:
 

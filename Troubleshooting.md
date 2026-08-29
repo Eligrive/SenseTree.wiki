@@ -7,7 +7,7 @@
 **Fix:** Settings → Indexing → `qualify_effort` = **none** (this is the default; check it wasn't changed). Note this is separate from the chat's and the planner's own reasoning settings, which stay on Auto.
 
 Other causes:
-- Indexing is **paused** — check the header.
+- Indexing is **paused** — check the sidebar.
 - The embedding endpoint is down. The log says `moteur d'embedding indisponible`; the worker retries every 15 s.
 - A single huge file. Files above `max_file_mb` (50 MB) fall back to context instead of extraction; `max_chunks_per_file` can cap vectors per file if one document is monopolising the queue.
 - Model swapping — see below.
@@ -48,7 +48,7 @@ Also: `.svg`, `.ico` and `.cur` are never sent to vision — they're indexed by 
 
 Vectors and senses are written **only after a successful embedding**. If the embedding endpoint was down or misconfigured while a file was processed, that file has none.
 
-1. Check **AI health** in the header, and **Test connection** on the embedding slot.
+1. Check the **AI status panel** in the sidebar, and **Test connection** on the embedding slot.
 2. Verify `dimensions` matches your model — Test connection reports the real vector length.
 3. Once healthy, re-index the path (or everything).
 

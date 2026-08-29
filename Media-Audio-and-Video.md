@@ -95,11 +95,13 @@ Also worth knowing: **batch pipeline mode** groups all LLM work for a slice of f
 
 ## Verifying your setup
 
-1. Enable the slot, set `base_url` and `model`, save.
+1. Enable the slot, set `base_url` and `model`, save. Each media slot has **its own indicator** in the sidebar's AI status panel, so you can see immediately whether the server you just plugged in answers — and which of the two is down when one is.
 2. Drop one short file into an indexed folder.
 3. Watch the **Indexing queue** modal — a media file shows a `media` stage before `reasoning` and `embedding`.
 4. Open the file's detail drawer: the **extract** should hold the transcription and/or description, and the **sense** its qualification.
 
 The logs (run the app from a terminal) print `🎧 N characters transcribed` or `🎬 video described`, and the exact error otherwise.
+
+> A media indicator reading *"connected (no /models inventory)"* is **not** a problem: several transcription servers, whisper.cpp included, simply don't expose `/models`. The 404 proves the server is answering, so it counts as reachable.
 
 The precise wire format for both calls is in [AI Server Protocol](AI-Server-Protocol#6-transcription--post-baseendpoint_path-multipart).

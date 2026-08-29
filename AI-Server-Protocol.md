@@ -44,7 +44,9 @@ Everything here is **inference traffic to endpoints you configured yourself**. S
 
 ## 1. Health check — `GET {base}/models`
 
-Fired periodically by the header's AI-health indicator, and by **Test connection** in Settings. Reasoning and vision slots only; the embedding slot is reported from config without touching the network (loading the local model just to check it would keep it resident and spinning).
+Fired periodically by the sidebar's AI-status panel, and by **Test connection** in Settings. It covers the four HTTP slots — **reasoning, vision, transcription and video description** — each with its own indicator, since each is a separately enabled server and merging them would hide which one is down.
+
+The embedding slot is reported from config without touching the network: loading the local model just to check it would keep it resident and spinning.
 
 ```http
 GET /v1/models HTTP/1.1
@@ -52,6 +54,8 @@ Authorization: Bearer <api_key>        # only if non-empty
 ```
 
 Any `2xx` counts as healthy. The model list is parsed from `data[].id`, used to populate the dropdowns and to verify a configured model exists — with tolerant matching, so `llama3.1:8b` matches `llama3.1`.
+
+**The media slots are pinged more leniently, on purpose.** Several transcription servers — whisper.cpp first among them — do not expose `/models` at all. A `404` still proves the server answered, so it counts as reachable and is reported as *"connected (no /models inventory)"*. Showing it red would be a false negative, which is worse than having no indicator at all: you would go hunting for a fault that isn't there. Any other non-2xx is a genuine failure.
 
 ## 2. Embeddings — `POST {base}/embeddings`
 
