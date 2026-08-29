@@ -1,58 +1,85 @@
 # Getting Started
 
-This walks you from a fresh install to your first semantic search and Dry-Run action.
+From a fresh install to your first semantic search and your first Dry-Run action.
 
 ## The layout
 
-SenseTree is a three-panel desktop app:
+Three panels:
 
-- **Sidebar (left)** — your indexed roots, health indicators, and the Settings button.
-- **Explorer (center)** — breadcrumb + file list of the current folder, with semantic tags and per-file indexing status. Switches to a **search-results** view when you search, and offers a **meaning tree** view.
-- **Chat (right)** — talk to the current folder; when the assistant proposes file operations, they render as a **Before → After** action card.
+- **Sidebar (left)** — indexed roots, gardener health badges, Settings.
+- **Explorer (center)** — breadcrumb and file list of the current folder, with each file's extracted sense and index status. Switches to search results when you search, and offers a meaning-tree view.
+- **Chat (right)** — the agent, scoped to the current folder. Proposed file operations render as a Before → After card.
 
-## Step 1 — Add a folder to index
+The header carries indexing progress, pause/resume, AI health, the indexing queue, throughput, and image search.
 
-In the sidebar, click **add a folder** and pick a root (e.g. `Documents`). SenseTree starts:
-- a **crawler** that walks the tree (the "past"), and
-- a **watchdog** that reacts to live changes (the "present").
+## Step 1 — Add a folder
 
-You can add several roots and remove any of them later. See [Indexing Pipeline](Indexing-Pipeline).
+In the sidebar, click **add a folder** and pick a root (e.g. `Documents`). SenseTree immediately starts:
+
+- a **crawler** that walks the tree (the past), and
+- a **watchdog** that reacts to live changes (the present).
+
+Add as many roots as you like; remove any of them later. Technical folders — `venv`, `node_modules`, app bundles, DAW sample packs — are detected and indexed as single opaque blocks, so you don't have to curate. See [Indexing Pipeline](Indexing-Pipeline#block-vs-recursive-folders).
 
 ## Step 2 — Choose your models
 
-Open **Settings** (gear icon). There are three independent slots:
+Open **Settings**. Only the first slot is required.
 
-| Slot | What it does | Default |
-|------|--------------|---------|
-| **Embedding** | Turns text/captions into vectors for search. | Built-in local `multilingual-e5-small` (384-d, multilingual). |
-| **Reasoning** | The LLM for chat, reorganization plans, and folder descriptions. | `llama3.1:8b` via `http://localhost:11434/v1` (Ollama). |
-| **Vision** | Multimodal model for image captions and PDF OCR. | `moondream` (Ollama), **disabled by default**. |
+| Slot | Gives you | Default |
+|------|-----------|---------|
+| **Embedding** | Search itself | Built-in local `multilingual-e5-small` — **works out of the box** |
+| **Reasoning** | Chat agent, action plans, file qualification | `llama3.1:8b` on Ollama, enabled |
+| **Vision** | Image captions, scanned-PDF OCR | `moondream`, disabled |
+| **Transcription** | Speech in audio/video | disabled |
+| **Video** | What a video shows | disabled |
 
-Embedding works out-of-the-box with no extra software. For reasoning/vision, point the base URL at your [Ollama or LM Studio](Models-and-Providers) server, or browse the **live model catalog** to download one. Use **Test connection** to verify each endpoint; the header shows overall AI health.
+For the LLM slots, point `base_url` at your [Ollama or LM Studio](Models-and-Providers) server, or open the **catalog** to browse live benchmarks, pick a quantization that fits your VRAM, and download in one click. **Test connection** verifies each endpoint; the header shows overall AI health.
 
-> Changing the embedding model (or its dimensions) triggers a **full re-index**, because vectors of different models aren't comparable. See [Configuration](Configuration#changing-models).
+> Changing the embedding model — or its `dimensions` — triggers a **full re-index**, because vectors from different models aren't comparable. Decide this one early. Everything else can be changed at any time with no re-index.
 
 ## Step 3 — Let it index
 
-Watch progress in the header (queued / completed counts). You can **pause/resume** indexing at any time — it frees the model and resumes where it left off. Each file gets one of three kinds of "sense":
+Watch progress in the header, or open the **queue** modal to see the current file, the AI stages it's traversing, what's pending and what failed.
 
-- **Textual** — real content extracted from PDFs, Office docs, text, and code.
-- **Visual** — a caption from the vision model (if enabled), else context.
-- **Contextual** — for opaque/huge files: filename + parent folder + type.
+Every file ends up with a **sense** — a couple of sentences saying what it is — and a searchable **extract**:
+
+- **Documents** — real text; scanned PDFs get their pages rendered and OCR'd by the vision model.
+- **Images** — a caption from the vision model, then qualified.
+- **Audio / video** — transcribed and/or visually described, then chunked like any document.
+- **Anything unreadable** — described from its name, folder, neighbours and the model's best guess.
+
+You can **pause** at any time: the queue freezes, the local model is unloaded, and it resumes where it left off.
 
 ## Step 4 — Search by meaning
 
-Type a concept in the search bar — "insurance renewal", "trip to Korea", "budget spreadsheet". Results are ranked by semantic similarity with snippets, and you can **scope** the search to the current folder. See [Semantic Search](Semantic-Search).
+Type a concept — "insurance renewal", "trip to Korea", "budget spreadsheet". Results are ranked, snippeted, and scopeable to the current folder.
 
-## Step 5 — Chat and (safely) reorganize
+Search is **hybrid**: meaning *and* exact words, so an IBAN, a serial number or a surname works as well as a description. See [Semantic Search](Semantic-Search).
 
-Open the chat panel and ask a question about the folder, or an action like *"group these invoices by year"*. If it's a question, you get a normal answer citing files. If it's an action, you get a **Dry-Run plan**: a Before → After list of moves/renames you can **Approve** or **Discard**. Nothing is written to disk until you approve, and apply rolls back cleanly on any failure. See [AI Chat & Dry-Run Actions](AI-Chat-and-Actions).
+Two more views: the **meaning tree** (which branch of my tree is about this?) and **image search** (find pictures by what they look like — click **Index images** once first).
+
+## Step 5 — Chat, and safely reorganize
+
+Open the chat and ask a question about the folder. The agent searches, reads files, cross-checks, and answers with clickable citations — you see each tool call as it happens.
+
+Ask for an action instead — *"group these invoices by year"* — and you get a **Dry-Run plan**: a Before → After list you can review operation by operation, uncheck what you don't want, then **Approve** or **Discard**.
+
+Nothing touches disk until you approve. Apply is transactional: if any operation fails, everything already done is rolled back. Deletes go to a local trash, not oblivion. See [AI Chat & Agent](AI-Chat-and-Actions).
+
+## Step 6 — Fix what it got wrong
+
+Open a file's detail drawer to see its **sense** next to its **extract**. If the sense is wrong, you can rewrite it — or ask the agent to (*"the descriptions in this folder are wrong, fix them"*), which produces a Dry-Run plan of corrections.
+
+A corrected sense is **pinned**: re-indexing never regenerates over it, and the file is re-embedded so the fix takes effect in search too, not just on screen.
 
 ## Where's my data?
 
-Everything lives under `%APPDATA%\com.virgi.sensetree`:
-- `settings.json` — your configuration,
-- a SQLite DB — file metadata, the indexing queue, and extracted summaries,
-- a LanceDB directory — the vectors.
+Everything under `%APPDATA%\com.virgi.sensetree`:
 
-Nothing is uploaded anywhere. See the [FAQ](FAQ).
+- `settings.json` — your configuration,
+- a SQLite database — file catalog, queue, extracted senses, folder profiles, agent memory, transaction log,
+- a LanceDB directory — the vectors,
+- `models\` — downloaded local models (embedding, reranker, CLIP) and the ONNX runtime,
+- `trash\` — files deleted through an approved plan.
+
+Nothing is uploaded anywhere. See the [FAQ](FAQ) and [AI Server Protocol](AI-Server-Protocol#what-leaves-the-machine) for the exhaustive list of outbound traffic.

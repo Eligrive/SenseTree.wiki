@@ -1,27 +1,33 @@
 # SenseTree Wiki
 
-**SenseTree** is a local-first *semantic overlay* for your Windows file system: search files by meaning, chat with a folder, and let an AI propose (never silently execute) reorganizations — with the AI models **you** choose, running entirely on your machine.
+**SenseTree** is a local-first *semantic overlay* for your Windows file system: search your files by meaning, chat with a folder through an agent that can read and search them, and let it propose reorganizations you approve — with the AI models **you** choose, on the machines **you** choose.
 
-This wiki is the complete documentation. Use the sidebar, or start here:
+This wiki is the complete documentation.
 
 ## New here?
-- **[Installation](Installation)** — download and install the app.
-- **[Getting Started](Getting-Started)** — index your first folder and run your first search.
-- **[FAQ](FAQ)** — quick answers (updates, privacy, data location, MSI vs EXE…).
+- **[Installation](Installation)** — download, install, and automatic updates.
+- **[Getting Started](Getting-Started)** — index your first folder, run your first search.
+- **[FAQ](FAQ)** — privacy, data location, updates, MSI vs EXE.
 
 ## Using SenseTree
-- **[Configuration](Configuration)** — every setting, and where `settings.json` lives.
-- **[Models & Providers](Models-and-Providers)** — the model-agnostic design, local vs. Ollama/LM Studio, the live model catalog, and hardware recommendations.
-- **[Semantic Search](Semantic-Search)** — how meaning-based search and scoping work.
-- **[AI Chat & Dry-Run Actions](AI-Chat-and-Actions)** — chat with a folder and review Before→After plans safely.
-- **[Gardener](Gardener)** — audit a directory for duplicates, empty folders, and clutter.
-- **[Prompts](Prompts)** — tune the AI's behavior without recompiling.
+- **[Configuration](Configuration)** — every setting, field by field, and where `settings.json` lives.
+- **[Models & Providers](Models-and-Providers)** — the five model slots, the live catalog, hardware picks.
+- **[Semantic Search](Semantic-Search)** — searching by meaning, scoping, the meaning tree.
+- **[Image Search](Image-Search)** — finding pictures by what they look like (CLIP).
+- **[AI Chat & Agent](AI-Chat-and-Actions)** — the agent, its tools, and the Dry-Run approval model.
+- **[Gardener](Gardener)** — auditing a tree for duplicates, clutter and empty folders.
+- **[Prompts](Prompts)** — retune every AI stage without recompiling.
+- **[MCP Servers](MCP-Servers)** — plug external tools into the agent.
 
 ## Under the hood
-- **[Indexing Pipeline](Indexing-Pipeline)** — crawler, watchdog, worker, and the block/recursive classifier.
-- **[Architecture](Architecture)** — module map, data stores, and the IPC surface.
+- **[Embeddings](Embeddings)** — the engines, the models, and what text actually gets vectorized.
+- **[Retrieval & RAG](Retrieval-and-RAG)** — hybrid search, rank fusion, cross-encoder reranking.
+- **[Indexing Pipeline](Indexing-Pipeline)** — crawler, watchdog, worker, and every AI stage.
+- **[Media: Audio & Video](Media-Audio-and-Video)** — transcription and visual description.
+- **[AI Server Protocol](AI-Server-Protocol)** — every HTTP request SenseTree makes, with its exact payload.
+- **[Architecture](Architecture)** — module map, data stores, IPC surface, concurrency.
 - **[Building from Source](Building-from-Source)** — dev setup and the release process.
-- **[Troubleshooting](Troubleshooting)** — fixes for the issues you're most likely to hit.
+- **[Troubleshooting](Troubleshooting)** — the issues you're most likely to hit.
 
 ---
 
@@ -29,10 +35,19 @@ This wiki is the complete documentation. Use the sidebar, or start here:
 
 | | |
 |---|---|
-| **Real files, not a vault** | SenseTree overlays your actual folders. It never hides or relocates files behind your back. |
-| **Meaning, not keywords** | Vector embeddings let you search by concept and browse a *meaning tree*. |
-| **You propose, I plan** | Structural changes are always shown as an interactive **Before → After** diff; apply is transactional with rollback. |
-| **Bring your own models** | Embedding, reasoning, and vision are three independent slots — local engine *or* any OpenAI-compatible server. |
-| **Private by construction** | Fully offline. Embeddings are computed internally; LLM calls go only to the endpoints you configure. No telemetry. |
+| **Real files, not a vault** | An overlay on your actual folders. Nothing is hidden or relocated behind your back. |
+| **Meaning *and* keywords** | Dense vectors find the idea; BM25 finds the exact serial number. Fused, then reranked by a cross-encoder. |
+| **Every file gets a sense** | Documents are extracted, scans are OCR'd, images captioned, media transcribed, and unreadable files described from their context. Nothing is left unindexed. |
+| **You propose, I plan** | Structural changes always arrive as an interactive **Before → After** diff. Apply is transactional with rollback; deletes go to a local trash. |
+| **Bring your own models** | Five independent slots — local engine, Ollama, LM Studio, vLLM, a LAN box, or an API. |
+| **Private by construction** | Fully offline by default. Embeddings computed in-process; LLM calls go only to endpoints you configure. No telemetry. |
 
-> **Current version: 1.1.0.** See the [Releases](https://github.com/Eligrive/SenseTree/releases) page for installers and changelog.
+## At a glance
+
+- **Hybrid RAG** — dense + BM25, Reciprocal Rank Fusion, cross-encoder reranking, contextual retrieval at index time.
+- **Agentic chat** — a ReAct loop with six built-in tools (search, read, list, read senses, propose actions, remember), plus any [MCP](MCP-Servers) server you add, and durable memory across conversations.
+- **Multimodal indexing** — vision captions, rendered-page OCR for scanned PDFs, speech transcription, and video description.
+- **Live model catalogs** — MTEB, OpenCompass and the Ollama library, with quantization picking and VRAM fit.
+- **Signed auto-update** — the app checks, downloads and installs new versions itself.
+
+> **Current version: 3.9.0.** Installers and changelog on the [Releases](https://github.com/Eligrive/SenseTree/releases) page.

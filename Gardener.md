@@ -1,23 +1,47 @@
 # Gardener
 
-The **gardener** audits a directory and surfaces problems — as **suggestions**, never silent changes. It combines fast Rust heuristics with optional LLM enrichment.
+Folder trees rot. `Downloads` fills up, the same file ends up in three places, folders nest ten levels deep, empty directories linger. The **gardener** audits that structure and reports it — as findings, never as silent changes.
+
+It is **read-only and deterministic**: fast Rust heuristics over the catalog and the filesystem, no LLM call, no cost. Acting on a finding is a separate, explicit step.
+
+## Two faces
+
+**Passive — health badges.** A light background thread revisits every indexed root periodically (first pass ~45 s after launch, then every 5 minutes) and caches a health report. The sidebar shows a badge per root: `ok`, `info`, or `warn`, with a one-line headline like *"3 duplicates · cluttered (52)"*.
+
+**Active — Analyze.** Run **Analyze** on any folder for the full report of that subtree.
 
 ## What it looks for
 
-- **Semantic / exact duplicates** — files with identical content (`content_hash`) or highly similar meaning.
-- **Empty folders** — directories with nothing useful in them.
-- **Excessive depth** — trees nested far deeper than necessary.
-- **"Junk-drawer" folders** — catch-all directories with unrelated contents that would benefit from sorting.
+| Finding | Rule |
+|---------|------|
+| **Exact duplicates** | Files sharing the same SHA-256 `content_hash`, grouped. |
+| **Cluttered folder** | More than **40** files sitting directly in the folder, unsorted. |
+| **Excessive depth** | A tree deeper than **6** levels. |
+| **Empty folders** | Directories containing nothing. |
 
-## How to use it
+Duplicate detection is essentially free: it reuses the hash already computed during indexing, so it is a database query, not a disk scan.
 
-Run **Analyze** on a folder (`analyze_directory`). SenseTree computes the heuristics over the catalog and index, optionally enriches them with the reasoning model, and returns a list of findings.
+The report also returns the raw numbers — file count, max depth, the list of empty directories, the duplicate groups — so you can judge for yourself rather than trusting a verdict.
 
-Findings are **read-only**. To act on one, you turn it into a plan and go through the same [Dry-Run flow](AI-Chat-and-Actions): review a **Before → After** diff, then Approve or Discard. Nothing is moved or deleted without your click.
+## Acting on a finding
 
-## Relationship to the rest of SenseTree
+Findings are inert. To act on one, hand it to the assistant:
 
-- Duplicate detection reuses the same **SHA-256 `content_hash`** computed during indexing, so it's essentially free.
-- Suggestions that involve moving/renaming/deleting flow through the transactional, roll-back-safe apply path.
+> *"Delete the empty folders in this directory"* — or — *"keep one copy of each duplicate and remove the rest"*
 
-> The gardener is intentionally conservative: it's an advisor for keeping your tree tidy, not an autonomous cleaner. Proactive gardening is an area slated to grow in a future release.
+You then get a normal [Dry-Run plan](AI-Chat-and-Actions#actions-the-dry-run-model): a Before → After diff, per-operation checkboxes, Approve or Discard. Deletions go to SenseTree's local trash, and apply is transactional with rollback.
+
+This indirection is deliberate. Duplicate files are frequently *intentional* — a backup, a copy sent to someone, an export. An autonomous cleaner would be wrong often enough to be dangerous.
+
+## Bounds
+
+- The walk is capped at **200 000 entries** per root, so a pathological tree cannot hang the thread.
+- Analysis is pure observation: no file is opened, moved or modified.
+- Depth and clutter thresholds are fixed constants, identical in the background audit and in **Analyze**.
+
+## Related commands
+
+| Command | Role |
+|---------|------|
+| `analyze_directory` | Full report for one folder. |
+| `gardener_health` | The cached per-root report behind the sidebar badges. |
